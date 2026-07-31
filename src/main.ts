@@ -11,12 +11,14 @@ import 'shiki-magic-move/style.css'
 import type { UserModule } from './types'
 import './styles/global.css'
 
-const routes = autoRoutes.map((i: { path: string }) => {
-  return {
-    ...i,
-    alias: i.path.endsWith('/') ? `${i.path}index.html` : `${i.path}.html`,
-  }
-})
+const routes = autoRoutes
+  .filter((route: { path: string }) => import.meta.env.DEV || route.path !== '/admin')
+  .map((i: { path: string }) => {
+    return {
+      ...i,
+      alias: i.path.endsWith('/') ? `${i.path}index.html` : `${i.path}.html`,
+    }
+  })
 
 // 判断字符串是否包含中文
 function hasChinese(str: string) {
