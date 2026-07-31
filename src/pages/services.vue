@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Icon } from '@iconify/vue'
+import { fetchServicesContent } from '~/api/siteContent'
 import { SERVICE_CHANNELS } from '~/config/services'
 
 useHead({
@@ -14,6 +15,14 @@ const steps = [
   ['02', '查看详情', '服务内容、价格与可用状态以平台页面为准。'],
   ['03', '平台沟通', '确认需求与交付范围后，再通过平台完成交易。'],
 ]
+
+const channels = ref(SERVICE_CHANNELS)
+
+onMounted(async () => {
+  const remoteContent = await fetchServicesContent()
+  if (remoteContent)
+    channels.value = remoteContent
+})
 </script>
 
 <template>
@@ -40,7 +49,7 @@ const steps = [
 
     <div class="channel-grid">
       <article
-        v-for="(channel, index) in SERVICE_CHANNELS"
+        v-for="(channel, index) in channels"
         :key="channel.id"
         class="channel-card"
         :class="[`channel-${channel.id}`, { unavailable: !channel.available }]"

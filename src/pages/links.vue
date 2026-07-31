@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Icon } from '@iconify/vue'
+import { fetchLinksContent } from '~/api/siteContent'
 import { LINKS, LINK_CATEGORIES } from '~/config/links'
 
 useHead({
@@ -10,14 +11,16 @@ useHead({
 })
 
 const query = ref('')
+const categories = ref(LINK_CATEGORIES)
+const links = ref(LINKS)
 
 const normalizedQuery = computed(() => query.value.trim().toLocaleLowerCase())
 
 const filteredLinks = computed(() => {
   if (!normalizedQuery.value)
-    return LINKS
+    return links.value
 
-  return LINKS.filter((link) => {
+  return links.value.filter((link) => {
     const searchableText = [
       link.name,
       link.description,
@@ -29,7 +32,7 @@ const filteredLinks = computed(() => {
   })
 })
 
-const visibleCategories = computed(() => LINK_CATEGORIES.map(category => ({
+const visibleCategories = computed(() => categories.value.map(category => ({
   ...category,
   links: filteredLinks.value.filter(link => link.category === category.id),
 })).filter(category => category.links.length > 0))
@@ -37,6 +40,15 @@ const visibleCategories = computed(() => LINK_CATEGORIES.map(category => ({
 function clearSearch() {
   query.value = ''
 }
+
+onMounted(async () => {
+  const remoteContent = await fetchLinksContent()
+  if (!remoteContent)
+    return
+
+  categories.value = remoteContent.categories
+  links.value = remoteContent.links
+})
 </script>
 
 <template>
@@ -44,7 +56,7 @@ function clearSearch() {
     <header class="links-hero">
       <div class="links-hero-topline">
         <span>BOOKMARKS / DAILY STACK</span>
-        <span>{{ LINKS.length.toString().padStart(2, '0') }} LINKS</span>
+        <span>{{ links.length.toString().padStart(2, '0') }} LINKS</span>
       </div>
 
       <div class="links-title-row">

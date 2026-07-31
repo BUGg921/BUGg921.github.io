@@ -8,7 +8,16 @@ export const ABOUT_PROFILE = {
   githubUrl: 'https://github.com/BUGg921',
 }
 
-export const NOW_FOCUS = [
+export interface NowFocus {
+  id: string
+  index: string
+  title: string
+  description: string
+  icon: string
+  accent: string
+}
+
+export const NOW_FOCUS: NowFocus[] = [
   {
     id: 'personal-site',
     index: '01',

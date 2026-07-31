@@ -1,8 +1,16 @@
 <script setup lang="ts">
 import { Icon } from '@iconify/vue'
+import { fetchNowContent } from '~/api/siteContent'
 import { ABOUT_PROFILE, BUILD_PRINCIPLES, NOW_FOCUS, TECH_STACKS } from '~/config/about'
 
 const profileDescription = '关于 BUGg921：正在制作的网页工具、当前关注的事情、技术栈与做事方式。'
+const nowFocus = ref(NOW_FOCUS)
+
+onMounted(async () => {
+  const remoteContent = await fetchNowContent()
+  if (remoteContent)
+    nowFocus.value = remoteContent
+})
 
 useHead({
   title: '关于我 / Now｜BUGg921',
@@ -115,7 +123,7 @@ useHead({
 
       <div class="focus-grid">
         <article
-          v-for="focus in NOW_FOCUS"
+          v-for="focus in nowFocus"
           :key="focus.id"
           class="focus-card"
           :style="{ '--accent': focus.accent }"
