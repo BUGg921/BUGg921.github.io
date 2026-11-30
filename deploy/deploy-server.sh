@@ -19,8 +19,10 @@ chown -R www-data:www-data "${RELEASE}"
 if [[ -L "${CURRENT_LINK}" ]]; then
   ln -sfn "${RELEASE}" "${CURRENT_LINK}.next"
   mv -Tf "${CURRENT_LINK}.next" "${CURRENT_LINK}"
-else
+elif [[ -e "${CURRENT_LINK}" ]]; then
   mv "${CURRENT_LINK}" "${CURRENT_LINK}.backup.$(date +%Y%m%d%H%M%S)"
+  ln -s "${RELEASE}" "${CURRENT_LINK}"
+else
   ln -s "${RELEASE}" "${CURRENT_LINK}"
 fi
 
